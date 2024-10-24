@@ -53,11 +53,11 @@ appris_principal_2 over appris_alternative_1).
 
 Due to their observed similarity in peptide predictive power, APPRIS primary
 levels 1-4 were merged together into a single appris_pri_1-4 group for the
-purposes of weight training.  Log-odds scores for each abbreviated tag
+purposes of weight training.  Log2-odds scores for each abbreviated tag
 (appris_pri_1-4, appris_pri_5, appris_alt_1, appris_alt_2, basic, ccds,
 ens_canon, mane_sel, mane_clin, swissprot) were calculated using the
-frequencies that tryptic digest peptides containing each tag were was oberved
-in the filtered PeptideAtlas:
+conditional probablities that tryptic digest peptides annotated with a given
+tag were or were not oberved in the filtered PeptideAtlas:
 
 <pre>
 (#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
