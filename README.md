@@ -6,6 +6,8 @@
 
 <pre>
 Usage: canonical_enst_from_gencode_gtf.pl analyzed_version.gtf [future_version.gtf]
+  Options:
+    --print-all     print all transcripts, not just the most-canonical
 
   If future_version.gtf is provided, information from the future, newer,
   version of Gencode is used to replace information present in the older
