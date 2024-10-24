@@ -1,0 +1,115 @@
+# Gencode parsers, filters, etc.
+
+## canonical_enst_from_gencode_gtf.pl
+
+### Quick Start
+
+<pre>
+Usage: canonical_enst_from_gencode_gtf.pl analyzed_version.gtf [future_version.gtf]
+
+  If future_version.gtf is provided, information from the future, newer,
+  version of Gencode is used to replace information present in the older
+  version used for the original analysis.
+
+  If the original version of Gencode used for analysis is <= v37,
+  it is recommended to use Gencode v38 as the future version, since
+  the important Ensembl_canonical tag was added in v38, as well as
+  improved APPRIS and MANE annotations.
+</pre>
+
+### Background
+
+MAF file generation requires selecting a single reference transcript to use
+when translating genomic mutations into amino acids.  Tradionally, the
+longest transcript has often been used, which isn't an unreasonable guess in
+absence of any other supporting information.  Unfortunately, the longest
+transcript is often <b><i>NOT</b></i> observed as the most abundant protein,
+and may not even be observed at all.  Gencode adds several tags related to
+the "goodness" of a transcript, which I will refer to generally as related to
+"canonicality".  A weighted sum of these tags can, thus, be used to score each
+transcript in order to predict and select the most canonical transcript.
+See also [APPRIS' discussion]
+(https://apprisws.bioinfo.cnio.es/appris_mane_matches/).
+
+### Methods
+Protein sequences in FASTA format were downloaded for human UniProt version
+2021_04, removing all sequences annotated as fragments.  This human proteome
+was in-silico digested with EMBOSS (pepdigest -menu 1 -mono -unfavoured
+-overlap 1) to generate a tryptic digest FASTA file.  PeptideAtlas 2020-1 was
+downloaded and used to generate a list of tryptic peptides observed in at
+least 2 experiments (after discarding experiments where combinations of digest
+enzymes were used).  Gencode v39 h38 was used to annotate ENSEMBL transcripts
+with canonicality tags.  UniProt sequences were then annotated with Gencode
+canonicality tags using the UniProt --> ENST mappings present in
+HUMAN_9606_idmapping.dat, as well as to flag which UniProt accessions are
+present in the SwissProt subset (another useful metric of canonicality).
+Peptides were then annotated with the canonicality tags of their source
+proteins.  Where peptides were annoated with multiple levels of evidence from
+the same source (APPRIS, MANE), whether due to multiple ENST transcripts
+mapped per UniProt accession or multiple potential UniProt accessions per
+peptide, only the strongest level of evidence was kept within-source (such as
+MANE_Select over MANE_Plus_Clinical,
+appris_principal_2 over appris_alternative_2).
+
+Due to their observed similarity in observed peptide predictive power, APPRIS
+primary levels 1-4 were merged together into a single appris_pri_1-4 group for
+the purposes of weight training.  Log-odds scores for each abbreviated tag
+(appris_pri_1-4, appris_pri_5, appris_alt_1, appris_alt_2, basic, ccds,
+ens_canon, mane_sel, mane_clin, swissprot) were calculated using the
+frequencies that tryptic digest peptides containing each tag were was oberved
+in the filtered PeptideAtlas:
+
+<pre>
+(#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
+(#tryptic in PeptideAtlas w/o  tag / #peptides in total tryptic w/o  tag),
+</pre>
+
+These were then scaled by ~5.779874 so that the lowest scoring tag
+(apris_alt_2) equals 1.  Scores were further scaled so that the maximum scoring
+combination of tags equals 10000.  Grouped APPRIS tags (appris_pri_1,
+appris_pri_2, appris_pri_3, appris_pri_4) were then sub-ranked by adding
+(0.4, 0.3, 0.2, 0.1) to them, respectively.  This yielded final tag weights of:
+
+<pre>
+basic        =  2068;
+swissprot    =  1729;    # Gencode doesn't have this
+ens_canon    =  1627;    # only in Gencode >= v38
+ccds         =  1597;
+appris_pri_1 =  1507.4;
+appris_pri_2 =  1507.3;
+appris_pri_3 =  1507.2;
+appris_pri_4 =  1507.1;
+mane_sel     =  1472;
+appris_pri_5 =   679;    # longest isoform
+appris_alt_1 =   651;
+mane_clin    =   372;
+appris_alt_2 =   300;    # lowest observed combined score
+</pre>
+
+The Ensembl_canonical tag does not exist in Gencode version <= 37.
+Genome analyses performed on Gencode versions earlier than v38 are, thus,
+missing an important source of canonicality information, as well as some large
+improvements to APPRIS and MANE tag assignments.  If a future version of
+Gencode is specified in addition to the original version being analyzed,
+transcript tag annotations from the future version are used instead of the
+tag annotations from the original, older, version.  If a future version is
+provided, and a transcript is not present in the future version, that
+transcript is assumed to be "retired" and its various scores and cds/exon
+lengths are divided by 1000 to penalize them within each sorting criteria.
+<BR>
+
+For each Gencode gene (ENSG), the transcripts (ENSTs) are then sorted as
+follows:
+
+<pre>
+1. Transcripts that trigger ANNOVAR protein translation bug last
+   (missing start codon, first encountered codon not in-frame)
+2. Highest sum of canonicality tag weights first
+3. TEC and non-coding pseudogenes last
+4. Longest proteins first (sum of CDS)
+5. Longest transcripts first (sum of exons)
+6. Remaining assumed-retired transcript last
+7. Alphanumerically by transcript identifier
+</pre>
+
+The first-sorted transcript is then chosen as canonical.
