@@ -106,7 +106,7 @@ rules:
 
 <pre>
 1. Transcripts that trigger ANNOVAR protein translation bug last
-   (missing start codon, first encountered codon not in-frame)
+   (missing start codon + first encountered codon not in-frame)
 2. Highest sum of canonicality tag weights first
 3. TEC and non-coding pseudogenes last
 4. Longest proteins first (sum of CDS lengths)
