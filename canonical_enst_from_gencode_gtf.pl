@@ -209,7 +209,7 @@ sub cmp_enst
     if ($value_a < $value_b) { return  1; }
 
 
-    # then sketchy transcripts (TEC, non-coding pseudogenes) last
+    # then sketchy transcripts (TEC, non-transcribed pseudogenes) last
     if (!defined($enst_annotation_hash{$enst_a}{'sketchy'}) &&
          defined($enst_annotation_hash{$enst_b}{'sketchy'}))
     {
