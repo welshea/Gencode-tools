@@ -1,30 +1,13 @@
 #!/usr/bin/perl -w
 
 
+# 2024-10-24:  add --print-all option, clean up code
 # 2024-10-24:  slight edits to usage statement
 # 2024-10-22:  bugfix, store future enst under old ensg instead of new
 
 
 use Scalar::Util qw(looks_like_number);
 use File::Basename;
-
-
-# lump appris primary 1-4 together, use fractions to sub-rank them
-# relative ranks were derived from PeptideAtlas presence/absence
-# and manual curation of resulting canonical transcript assignments
-#$tag_rank_hash{appris_pri_1} = 8.4;
-#$tag_rank_hash{appris_pri_2} = 8.3;
-#$tag_rank_hash{appris_pri_3} = 8.2;
-#$tag_rank_hash{appris_pri_4} = 8.1;
-#$tag_rank_hash{swissprot}    = 7;
-#$tag_rank_hash{mane_sel}     = 6.2;
-#$tag_rank_hash{mane_clin}    = 6.1;
-#$tag_rank_hash{ens_canon}    = 5;
-#$tag_rank_hash{ccds}         = 4;
-#$tag_rank_hash{appris_pri_5} = 3;    # longest isoform
-#$tag_rank_hash{appris_alt_1} = 2.2;
-#$tag_rank_hash{appris_alt_2} = 2.1;
-#$tag_rank_hash{basic}        = 1;
 
 
 # Trained on Gencode v39 h38 (2021-05or12), UniProt 2021_04,
@@ -594,9 +577,11 @@ sub read_in_gtf_file
 
 # begin main()
 
+$opt_print_all_flag = 0;
+$gtf_filename       = '';
+$error_flag         = 0;
+
 # read in command line options
-$error_flag = 0;
-$gtf_filename = '';
 for ($i = 0; $i < @ARGV; $i++)
 {
     $field = $ARGV[$i];
@@ -604,7 +589,14 @@ for ($i = 0; $i < @ARGV; $i++)
     # options
     if ($field =~ /^--/)
     {
-        $error_flag = 1;
+        if ($field =~ /^--print-all/i)
+        {
+            $opt_print_all_flag = 1;
+        }
+        else
+        {
+            $error_flag = 1;
+        }
     }
     # GTF file for exact version we are using
     elsif ($gtf_filename eq '')
@@ -631,6 +623,8 @@ if ($error_flag || !defined($gtf_filename))
     $program_name = basename($0);
 
     printf STDERR "Usage: $program_name analyzed_version.gtf [future_version.gtf]\n";
+    printf STDERR "  Options:\n";
+    printf STDERR "    --print-all     print all transcripts, not just the most-canonical\n";
     printf STDERR "\n";
     printf STDERR "  If future_version.gtf is provided, information from the future, newer,\n";
     printf STDERR "  version of Gencode is used to replace information present in the older\n";
@@ -709,7 +703,6 @@ printf "#%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
 
 
 # pick best transcript per gene
-$debug_print_full_list = 0;
 foreach $ensg (@ensg_array)
 {
     @temp_enst_array = sort cmp_enst keys %{$ensg_to_enst_hash{$ensg}};
@@ -749,7 +742,7 @@ foreach $ensg (@ensg_array)
             $tag_str = join '|', @temp_array;
         }
     
-        if ($i == 0 || $debug_print_full_list)
+        if ($i == 0 || $opt_print_all_flag)
         {
             printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
                 $ensg, $enst,
