@@ -71,19 +71,19 @@ appris_pri_2, appris_pri_3, appris_pri_4) were then sub-ranked by adding
 (0.4, 0.3, 0.2, 0.1) to them, respectively.  This yielded final tag weights of:
 
 <pre>
-basic        =  2068;
-swissprot    =  1729;    # Gencode doesn't have this
-ens_canon    =  1627;    # only in Gencode >= v38
-ccds         =  1597;
-appris_pri_1 =  1507.4;
-appris_pri_2 =  1507.3;
-appris_pri_3 =  1507.2;
-appris_pri_4 =  1507.1;
-mane_sel     =  1472;
-appris_pri_5 =   679;    # longest isoform
-appris_alt_1 =   651;
-mane_clin    =   372;
-appris_alt_2 =   300;    # lowest observed combined score
+basic        =  2068
+swissprot    =  1729    # Gencode doesn't have this
+ens_canon    =  1627    # only in Gencode >= v38
+ccds         =  1597
+appris_pri_1 =  1507.4
+appris_pri_2 =  1507.3
+appris_pri_3 =  1507.2
+appris_pri_4 =  1507.1
+mane_sel     =  1472
+appris_pri_5 =   679    # longest isoform
+appris_alt_1 =   651
+mane_clin    =   372
+appris_alt_2 =   300    # lowest observed combined score
 </pre>
 
 The Ensembl_canonical tag does not exist in Gencode version <= 37.
