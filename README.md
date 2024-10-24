@@ -113,3 +113,20 @@ follows:
 </pre>
 
 The first-sorted transcript is then chosen as canonical.
+<BR>
+Note that, for now, only Gencode-provided tags are used in this script
+(no UniProt-derived swissprot tags).  The lack of swissprot tags should
+generally have little negative impact on the selection of the most-canonical
+Gencode transcripts, since most of the chosen canonical transcripts have
+overwhelming agreement of the other sources compared to the less-canonical
+splice variants.  SwissProt is generally most useful for selecting the
+most-canonical UniProt accession, due to the somewhat inexact nature of the
+UniProt transcript mappings.  SwissProt isn't needed to break ties in Gencode
+transcripts as much as it is for breaking ties in UniProt accessions.  The
+somewhat inexact nature of the UniProt transcript mappings may also add some
+uncertainty to swissprot tags assigned to transcripts, so I think it best to
+just not take SwissProt into account at all for this application.  However, I
+am still including it in the weights lookup table for potential use in other
+applications.
+
+<BR>
