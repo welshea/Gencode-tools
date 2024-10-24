@@ -35,7 +35,7 @@ See also
 Protein sequences in FASTA format were downloaded for human UniProt version
 2021_04, removing all sequences annotated as fragments.  This human proteome
 was in-silico digested with EMBOSS (pepdigest -menu 1 -mono -unfavoured
--overlap 1) to generate a tryptic digest FASTA file.  PeptideAtlas 2020-1 was
+-overlap 1) to generate a tryptic digest library.  PeptideAtlas 2020-1 was
 downloaded and used to generate a list of tryptic peptides observed in at
 least 2 experiments (after discarding experiments where combinations of digest
 enzymes were used).  Gencode v39 h38 was used to annotate ENSEMBL transcripts
@@ -51,9 +51,9 @@ peptide, only the strongest level of evidence was kept within-source (such as
 MANE_Select over MANE_Plus_Clinical,
 appris_principal_2 over appris_alternative_1).
 
-Due to their observed similarity in peptide predictive power, APPRIS primary
+Due to their similarity in observed peptide predictive power, APPRIS primary
 levels 1-4 were merged together into a single appris_pri_1-4 group for the
-purposes of weight training.  Log2-odds scores for each abbreviated tag
+purposes of weight training.  Log-odds scores for each abbreviated tag
 (appris_pri_1-4, appris_pri_5, appris_alt_1, appris_alt_2, basic, ccds,
 ens_canon, mane_sel, mane_clin, swissprot) were calculated using the
 conditional probablities that tryptic digest peptides annotated with a given
@@ -95,19 +95,20 @@ transcript tag annotations from the future version are used instead of the
 tag annotations from the original, older, version.  If a future version is
 provided, and a transcript is not present in the future version, that
 transcript is assumed to be "retired" and its various scores and cds/exon
-lengths are divided by 1000 to penalize them within each sorting criteria.
+lengths are divided by 1000 to penalize them within each sorting criterion.
 <BR>
 
-For each Gencode gene (ENSG), the transcripts (ENSTs) are then sorted as
-follows:
+For each Gencode gene (ENSG), the transcripts (ENSTs) are then sorted using
+the following rules, with successive rules used to break ties in preceding
+rules:
 
 <pre>
 1. Transcripts that trigger ANNOVAR protein translation bug last
    (missing start codon, first encountered codon not in-frame)
 2. Highest sum of canonicality tag weights first
 3. TEC and non-coding pseudogenes last
-4. Longest proteins first (sum of CDS)
-5. Longest transcripts first (sum of exons)
+4. Longest proteins first (sum of CDS lengths)
+5. Longest transcripts first (sum of exon lengths)
 6. Remaining assumed-retired transcripts last
 7. Alphanumerically by transcript identifier
 </pre>
