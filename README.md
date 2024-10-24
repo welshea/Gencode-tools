@@ -51,9 +51,9 @@ peptide, only the strongest level of evidence was kept within-source (such as
 MANE_Select over MANE_Plus_Clinical,
 appris_principal_2 over appris_alternative_1).
 
-Due to their observed similarity in observed peptide predictive power, APPRIS
-primary levels 1-4 were merged together into a single appris_pri_1-4 group for
-the purposes of weight training.  Log-odds scores for each abbreviated tag
+Due to their observed similarity in peptide predictive power, APPRIS primary
+levels 1-4 were merged together into a single appris_pri_1-4 group for the
+purposes of weight training.  Log-odds scores for each abbreviated tag
 (appris_pri_1-4, appris_pri_5, appris_alt_1, appris_alt_2, basic, ccds,
 ens_canon, mane_sel, mane_clin, swissprot) were calculated using the
 frequencies that tryptic digest peptides containing each tag were was oberved
