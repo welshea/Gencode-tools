@@ -108,7 +108,7 @@ follows:
 3. TEC and non-coding pseudogenes last
 4. Longest proteins first (sum of CDS)
 5. Longest transcripts first (sum of exons)
-6. Remaining assumed-retired transcript last
+6. Remaining assumed-retired transcripts last
 7. Alphanumerically by transcript identifier
 </pre>
 
