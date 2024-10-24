@@ -114,6 +114,7 @@ follows:
 
 The first-sorted transcript is then chosen as canonical.
 <BR>
+
 Note that, for now, only Gencode-provided tags are used in this script
 (no UniProt-derived swissprot tags).  The lack of swissprot tags should
 generally have little negative impact on the selection of the most-canonical
@@ -128,5 +129,3 @@ uncertainty to swissprot tags assigned to transcripts, so I think it best to
 just not take SwissProt into account at all for this application.  However, I
 am still including it in the weights lookup table for potential use in other
 applications.
-
-<BR>
