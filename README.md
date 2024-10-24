@@ -28,8 +28,8 @@ and may not even be observed at all.  Gencode adds several tags related to
 the "goodness" of a transcript, which I will refer to generally as related to
 "canonicality".  A weighted sum of these tags can, thus, be used to score each
 transcript in order to predict and select the most canonical transcript.
-See also [APPRIS' discussion]
-(https://apprisws.bioinfo.cnio.es/appris_mane_matches/).
+See also
+[APPRIS' discussion](https://apprisws.bioinfo.cnio.es/appris_mane_matches/).
 
 ### Methods
 Protein sequences in FASTA format were downloaded for human UniProt version
