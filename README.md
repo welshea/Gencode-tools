@@ -108,7 +108,7 @@ rules:
 1. Transcripts that trigger ANNOVAR protein translation bug last
    (cds_start_NF tag + first encountered codon not frame 0)
 2. Highest sum of canonicality tag weights first
-3. TEC and non-coding pseudogenes last
+3. TEC and non-transcribed pseudogenes last
 4. Longest proteins first (sum of CDS lengths)
 5. Longest transcripts first (sum of exon lengths)
 6. Remaining assumed-retired transcripts last
