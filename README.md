@@ -49,7 +49,7 @@ the same source (APPRIS, MANE), whether due to multiple ENST transcripts
 mapped per UniProt accession or multiple potential UniProt accessions per
 peptide, only the strongest level of evidence was kept within-source (such as
 MANE_Select over MANE_Plus_Clinical,
-appris_principal_2 over appris_alternative_2).
+appris_principal_2 over appris_alternative_1).
 
 Due to their observed similarity in observed peptide predictive power, APPRIS
 primary levels 1-4 were merged together into a single appris_pri_1-4 group for
