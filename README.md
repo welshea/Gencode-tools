@@ -36,21 +36,21 @@ See also
 ### Methods
 Protein sequences in FASTA format were downloaded for human UniProt version
 2021_04, removing all sequences annotated as fragments.  This human proteome
-was in-silico digested with EMBOSS (pepdigest -menu 1 -mono -unfavoured
--overlap 1) to generate a tryptic digest library.  PeptideAtlas 2020-1 was
-downloaded and used to generate a list of tryptic peptides observed in at
-least 2 experiments (after discarding experiments where combinations of digest
-enzymes were used).  Gencode v39 h38 was used to annotate ENSEMBL transcripts
-with canonicality tags.  UniProt sequences were then annotated with Gencode
-canonicality tags using the UniProt --> ENST mappings present in
-HUMAN_9606_idmapping.dat, as well as to flag which UniProt accessions are
-present in the SwissProt subset (another useful metric of canonicality).
-Peptides were then annotated with the canonicality tags of their source
-proteins.  Where peptides were annoated with multiple levels of evidence from
-the same source (APPRIS, MANE), whether due to multiple ENST transcripts
-mapped per UniProt accession or multiple potential UniProt accessions per
-peptide, only the strongest level of evidence was kept within-source (such as
-MANE_Select over MANE_Plus_Clinical,
+was in-silico tryptic digested with EMBOSS (pepdigest -menu 1 -mono -unfavoured
+-overlap 1), then filtered to keep only peptides of length 6-60, to generate a
+peptide search library.  PeptideAtlas 2020-1 was downloaded and used to
+generate a list of tryptic peptides observed in at least 2 experiments (after
+discarding experiments where combinations of digest enzymes were used).
+Gencode v39 h38 was used to annotate ENSEMBL transcripts with canonicality
+tags.  UniProt sequences were then annotated with Gencode canonicality tags
+using the UniProt --> ENST mappings present in HUMAN_9606_idmapping.dat, as
+well as to flag which UniProt accessions are present in the SwissProt subset
+(another useful metric of canonicality).  Peptides were then annotated with the
+canonicality tags of their source proteins.  Where peptides were annoated with
+multiple levels of evidence from the same source (APPRIS, MANE), whether due to
+multiple ENST transcripts mapped per UniProt accession or multiple potential
+UniProt accessions per peptide, only the strongest level of evidence was kept
+within-source (such as MANE_Select over MANE_Plus_Clinical,
 appris_principal_2 over appris_alternative_1).
 
 Due to their similarity in observed peptide predictive power, APPRIS primary
