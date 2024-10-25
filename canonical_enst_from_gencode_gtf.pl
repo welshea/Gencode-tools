@@ -210,13 +210,13 @@ sub cmp_enst
 
 
     # then sketchy transcripts (TEC, non-transcribed pseudogenes) last
-    if (!defined($enst_annotation_hash{$enst_a}{'sketchy'}) &&
-         defined($enst_annotation_hash{$enst_b}{'sketchy'}))
+    if (!defined($enst_annotation_hash{$enst_a}{'TECntpg'}) &&
+         defined($enst_annotation_hash{$enst_b}{'TECntpg'}))
     {
         return -1;
     }
-    if ( defined($enst_annotation_hash{$enst_a}{'sketchy'}) &&
-        !defined($enst_annotation_hash{$enst_b}{'sketchy'}))
+    if ( defined($enst_annotation_hash{$enst_a}{'TECntpg'}) &&
+        !defined($enst_annotation_hash{$enst_b}{'TECntpg'}))
     {
         return  1;
     }
@@ -506,7 +506,7 @@ sub read_in_gtf_file
         {
             if ($enst =~ /[A-Za-z0-9]/ && $ensg =~ /[A-Za-z0-9]/)
             {
-                $enst_annotation_hash{$enst}{'sketchy'} = 1;
+                $enst_annotation_hash{$enst}{'TECntpg'} = 1;
             }
         }
         
@@ -718,9 +718,9 @@ foreach $ensg (@ensg_array)
         {
             $ok_annovar = 'cds_bug';
         }
-        if (defined($enst_annotation_hash{$enst}{'sketchy'}))
+        if (defined($enst_annotation_hash{$enst}{'TECntpg'}))
         {
-            $ok_sketchy = 'sketchy';
+            $ok_sketchy = 'TECntpg';
         }
 
         $updated = 'onefile';
