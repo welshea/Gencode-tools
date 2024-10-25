@@ -62,8 +62,8 @@ conditional probablities that tryptic digest peptides annotated with a given
 tag were or were not oberved in the filtered PeptideAtlas:
 
 <pre>
-(#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
-(#tryptic in PeptideAtlas w/o  tag / #peptides in total tryptic w/o  tag),
+log2((#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
+     (#tryptic in PeptideAtlas w/o  tag / #peptides in total tryptic w/o  tag))
 </pre>
 
 These were then scaled so that the lowest scoring tag (apris_alt_2) equals 1.
