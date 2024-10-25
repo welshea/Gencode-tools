@@ -22,7 +22,7 @@ Usage: canonical_enst_from_gencode_gtf.pl analyzed_version.gtf [future_version.g
 ### Background
 
 MAF file generation requires selecting a single reference transcript to use
-when translating genomic mutations into amino acids.  Tradionally, the
+when translating genomic mutations into amino acids.  Traditionally, the
 longest transcript has often been used, which isn't an unreasonable guess in
 absence of any other supporting information.  Unfortunately, the longest
 transcript is often <b><i>NOT</b></i> observed as the most abundant protein,
@@ -46,7 +46,7 @@ tags.  UniProt sequences were then annotated with Gencode canonicality tags
 using the UniProt --> ENST mappings present in HUMAN_9606_idmapping.dat, as
 well as to flag which UniProt accessions are present in the SwissProt subset
 (another useful metric of canonicality).  Peptides were then annotated with the
-canonicality tags of their source proteins.  Where peptides were annoated with
+canonicality tags of their parent proteins.  Where peptides were annoated with
 multiple levels of evidence from the same source (APPRIS, MANE), whether due to
 multiple ENST transcripts mapped per UniProt accession or multiple potential
 UniProt accessions per peptide, only the strongest level of evidence was kept
@@ -68,9 +68,10 @@ log2((#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
 
 These were then scaled so that the lowest scoring tag (apris_alt_2) equals 1.
 Scores were further scaled so that the maximum-scoring combination of tags
-equals 10000.  Grouped APPRIS tags (appris_pri_1, appris_pri_2, appris_pri_3,
-appris_pri_4) were then sub-ranked by adding (0.4, 0.3, 0.2, 0.1) to them,
-respectively.  This yielded final tag weights of:
+equals 10000, then rounded to the nearest integer.  Grouped APPRIS tags
+(appris_pri_1, appris_pri_2, appris_pri_3, appris_pri_4) were then sub-ranked
+by adding (0.4, 0.3, 0.2, 0.1) to them, respectively.  This yielded final tag
+weights of:
 
 <pre>
 basic        =  2068
@@ -88,7 +89,7 @@ mane_clin    =   372
 appris_alt_2 =   300    # lowest observed combined score
 </pre>
 
-The Ensembl_canonical tag does not exist in Gencode version <= 37.
+The Ensembl_canonical tag does not exist in Gencode versions <= 37.
 Genome analyses performed on Gencode versions earlier than v38 are, thus,
 missing an important source of canonicality information, as well as some large
 improvements to APPRIS and MANE tag assignments.  If a future version of
@@ -109,7 +110,7 @@ rules:
    (cds_start_NF tag + first encountered codon not frame 0)
 2. Highest sum of canonicality tag weights first
 3. TEC and non-transcribed pseudogenes last
-4. Longest proteins first (sum of CDS lengths)
+4. Longest proteins    first (sum of CDS lengths)
 5. Longest transcripts first (sum of exon lengths)
 6. Remaining assumed-retired transcripts last
 7. Alphanumerically by transcript identifier
@@ -122,7 +123,7 @@ Note that, for now, only Gencode-provided tags are used in this script
 (no UniProt-derived swissprot tags).  The lack of swissprot tags should
 generally have little negative impact on the selection of the most-canonical
 Gencode transcripts, since most of the chosen canonical transcripts have
-overwhelming agreement of the other sources compared to less-canonical splice
+overwhelming agreement of the other tags compared to less-canonical splice
 variants.  SwissProt is generally most useful for selecting the most-canonical
 UniProt accession, due to the somewhat inexact nature of the UniProt transcript
 mappings.  SwissProt isn't needed to break ties in Gencode transcripts as much
