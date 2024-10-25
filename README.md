@@ -62,16 +62,16 @@ conditional probablities that tryptic digest peptides annotated with a given
 tag were or were not oberved in the filtered PeptideAtlas:
 
 <pre>
-log2((#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
-     (#tryptic in PeptideAtlas w/o  tag / #peptides in total tryptic w/o  tag))
+log2(A * (#tryptic in PeptideAtlas with tag / #peptides in total tryptic with tag) /
+         (#tryptic in PeptideAtlas w/o  tag / #peptides in total tryptic w/o  tag))
 </pre>
 
-These were then scaled so that the lowest scoring tag (apris_alt_2) equals 1.
-Scores were further scaled so that the maximum-scoring combination of tags
-equals 10000, then rounded to the nearest integer.  Grouped APPRIS tags
-(appris_pri_1, appris_pri_2, appris_pri_3, appris_pri_4) were then sub-ranked
-by adding (0.4, 0.3, 0.2, 0.1) to them, respectively.  This yielded final tag
-weights of:
+where A (~5.779874247) was chosen so that the lowest-scoring tag (apris_alt_2)
+equals 1.  Scores were then further scaled so that the maximum-scoring
+combination of tags equals 10000, then rounded to the nearest integer.  Grouped
+APPRIS tags (appris_pri_1, appris_pri_2, appris_pri_3, appris_pri_4) were then
+sub-ranked by adding (0.4, 0.3, 0.2, 0.1) to them, respectively.  This yielded
+final tag weights of:
 
 <pre>
 basic        =  2068
