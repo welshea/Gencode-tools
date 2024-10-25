@@ -22,9 +22,9 @@ use File::Basename;
 #   appris_alt_1	21.56349898
 #   appris_alt_2	 9.61900282
 #
-#   appris_pri_4 is based on strong proteomics support, while appris_pri_2 is
+#   appris_pri_3 is based on strong proteomics support, while appris_pri_2 is
 #   based on strong machine learning support, so it is perhaps unsurprising
-#   that they have the best/worst agreement with peptidome of appris_pri_1-4.
+#   that they have better/worse agreement with PeptideAtlas.
 #
 # Geometric mean of number of sources (concordance with other sources):
 #   appris_pri_1	5.898462021
