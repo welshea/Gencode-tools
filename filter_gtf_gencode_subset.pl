@@ -1,6 +1,8 @@
 #!/usr/bin/perl -w
 
-# 2023-01-19:  keep cds_start_NF that are in-frame
+
+# 2024-11-05:  do not strip version numbers from ENSG
+# 2024-01-19:  keep cds_start_NF that are in-frame
 # 2024-01-18:  filter all cds_start_NF tags
 # 2023-06-20:  keep additional curated sources, such as Ensembl_canon
 # 2019-05-20:  added support for mouse accessions
@@ -169,7 +171,7 @@ while(defined($line=<GTF_FILE>))
     # so far, no ENSG version conflicts, so we'll keep stripping those for now
     #
 #    $line =~ s/(\"*ENS(?:MUS)*[A-Z]+[0-9]+)\.\d+/$1/g;
-    $line =~ s/(\"*ENS[A-Z]{0,3}GR*[0-9]+)\.\d+/$1/g;
+#    $line =~ s/(\"*ENS[A-Z]{0,3}GR*[0-9]+)\.\d+/$1/g;
 #    $line =~ s/(\"*OTT(?:HUM|MUS)[A-Z]+[0-9]+)\.\d+/$1/g;
 
     @fields = split /\t/, $line;
