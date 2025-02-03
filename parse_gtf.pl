@@ -7,6 +7,7 @@
 # 2021-05-07 v1.2  make sure chr# gets renamed to just #
 # 2021-05-13 v1.3  revert the chr# stripping, hack in fixes in other scripts
 # 2024-11-05 v1.4  print usage statement if -flag or --flags are given
+# 2025-02-03 v1.5  allow - as file name
 
 sub cmp_keys
 {
@@ -51,7 +52,7 @@ $chr_rename_hash{NC_012920} = 'chrM';
 
 $filename = shift;
 
-if (!defined($filename) || $filename =~ /^\-/)
+if (!defined($filename) || $filename =~ /^\-\-/)
 {
     printf STDERR "Usage: program.pl gtf_file.gtf > tab_delimited_spreadsheet.txt\n";
     exit(1);
