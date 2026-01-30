@@ -1,6 +1,7 @@
 #!/usr/bin/perl -w
 
 
+# 2026-01-30:  bugfix, forgot to initialize future-version replaced ENST
 # 2024-10-24:  add --print-all option, clean up code
 # 2024-10-24:  slight edits to usage statement
 # 2024-10-22:  bugfix, store future enst under old ensg instead of new
@@ -57,9 +58,9 @@ $tag_rank_hash{ccds}         =  1597;
 $tag_rank_hash{appris_pri_1} =  1507.4;
 $tag_rank_hash{appris_pri_2} =  1507.3;
 $tag_rank_hash{appris_pri_3} =  1507.2;
-$tag_rank_hash{appris_pri_4} =  1507.1;
+$tag_rank_hash{appris_pri_4} =  1507.1;  # longest CDS
 $tag_rank_hash{mane_sel}     =  1472;
-$tag_rank_hash{appris_pri_5} =   679;    # longest isoform
+$tag_rank_hash{appris_pri_5} =   679;    # longest transcript
 $tag_rank_hash{appris_alt_1} =   651;
 $tag_rank_hash{mane_clin}    =   372;
 $tag_rank_hash{appris_alt_2} =   300;    # lowest observed combined score
@@ -439,6 +440,19 @@ sub read_in_gtf_file
             {
                 delete $enst_annotation_hash{$enst};
                 $seen_second_file_hash{$enst} = 1;
+
+                # initialize to zero, in case there are no canonicality tags
+                $enst_annotation_hash{$enst}{'score_canonical'} = 0;
+                
+                # zero out missing exon and cds sums
+                if (!defined($enst_annotation_hash{$enst}{'sum_exons'}))
+                {
+                    $enst_annotation_hash{$enst}{'sum_exons'} = 0;
+                }
+                if (!defined($enst_annotation_hash{$enst}{'sum_cds'}))
+                {
+                    $enst_annotation_hash{$enst}{'sum_cds'} = 0;
+                }
                 
                 #print STDERR "Replacing $enst\n";
             }
