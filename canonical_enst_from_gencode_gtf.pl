@@ -1,6 +1,7 @@
 #!/usr/bin/perl -w
 
 
+# 2026-02-02:  bugfix .# ENSG/ENST version behavior on newer gencode vesions
 # 2026-01-30:  bugfix, forgot to initialize future-version replaced ENST
 # 2024-10-24:  add --print-all option, clean up code
 # 2024-10-24:  slight edits to usage statement
@@ -336,8 +337,11 @@ sub read_in_gtf_file
         @sub_field_array = split /;/, $misc;
     
         $ensg            = '';
+        $ensg_strip      = '';
+        $ensg_new        = '';
         $enst            = '';
         $enst_strip      = '';
+        $enst_new        = '';
         $tag             = '';
         $gene_type       = '';
         $transcript_type = '';
@@ -369,6 +373,9 @@ sub read_in_gtf_file
             $key_hash{$key}{$value} = 1;
         }
         
+        # ENSG and ENST can occur multiple times on a line,
+        # some with versions and some without versions
+        # replace unversioned with versioned
         foreach $key (keys %key_hash)
         {
             @value_array = sort keys %{$key_hash{$key}};
@@ -376,14 +383,45 @@ sub read_in_gtf_file
             
             if ($string =~ /^ENS[A-Z]{0,3}G/)
             {
-                $ensg = $string;
+                $ensg_new   = $string;
+                $ensg_strip = $ensg_new;
+                $ensg_strip =~ s/\.\d+(_PAR_[A-Z]$|$)/$1/;
             }
             
             if ($string =~ /^ENS[A-Z]{0,3}T/)
             {
-                $enst       = $string;
-                $enst_strip = $enst;
-                $enst_strip =~ s/(\"*ENS[A-Z]{0,3}TR*[0-9]+)\.\d+/$1/g;
+                $enst_new   = $string;
+                $enst_strip = $enst_new;
+                $enst_strip =~ s/\.\d+(_PAR_[A-Z]$|$)/$1/;
+             }
+            
+            if ($ensg_new =~ /[A-Za-z0-9]/)
+            {
+                # replace empty with current, whether versioned or not
+                if ($ensg eq '')
+                {
+                    $ensg = $ensg_new;
+                }
+                # replace unversioned with current
+                elsif ($ensg_new ne $ensg_strip &&
+                       $ensg     eq $ensg_strip)
+                {
+                    $ensg = $ensg_new;
+                }
+            }
+            if ($enst_new =~ /[A-Za-z0-9]/)
+            {
+                # replace empty with current, whether versioned or not
+                if ($enst eq '')
+                {
+                    $enst = $enst_new;
+                }
+                # replace unversioned with current
+                elsif ($enst_new ne $enst_strip &&
+                       $enst     eq $enst_strip)
+                {
+                    $enst = $enst_new;
+                }
             }
             
             if ($key eq 'tag')
@@ -665,6 +703,96 @@ if (defined($gtf_filename2))
 
 @enst_array = sort keys %enst_annotation_hash;
 @ensg_array = sort keys %ensg_to_enst_hash;
+
+
+# copy unversioned mappings to versioned mappings
+foreach $ensg (@ensg_array)
+{
+    $ensg_strip =  $ensg;
+    $ensg_strip =~ s/\.\d+(_PAR_[A-Z]$|$)/$1/;
+    
+    # versioned copy has an unversioned copy
+    if ($ensg ne $ensg_strip &&
+        defined($ensg_to_enst_hash{$ensg_strip}))
+    {
+        # copy the unversioned mappings to the versioned copy
+        @temp_enst_array = keys %{$ensg_to_enst_hash{$ensg_strip}};
+        foreach $enst (@temp_enst_array)
+        {
+            if (defined($enst_annotation_hash{$enst}))
+            {
+                #printf STDERR "UNVERSIONED\t%s\t%s\t%s\n",
+                #    $ensg_strip, $ensg, $enst;
+
+                $ensg_to_enst_hash{$ensg}{$enst} = 1;
+            }
+        }
+    }
+}
+
+# remove unversioned ENSG that have versioned copies
+foreach $ensg (@ensg_array)
+{
+    $ensg_strip =  $ensg;
+    $ensg_strip =~ s/\.\d+(_PAR_[A-Z]$|$)/$1/;
+    
+    # versioned copy has an unversioned copy
+    if ($ensg ne $ensg_strip &&
+        defined($ensg_to_enst_hash{$ensg_strip}))
+    {
+        delete $ensg_to_enst_hash{$ensg_strip};
+    }
+}
+@ensg_array = sort keys %ensg_to_enst_hash;
+
+
+# remove any ENSG -> ENST mappings that didn't wind up existing
+foreach $ensg (@ensg_array)
+{
+    @temp_enst_array = keys %{$ensg_to_enst_hash{$ensg}};
+    foreach $enst (@temp_enst_array)
+    {
+        if (!defined($enst_annotation_hash{$enst}))
+        {
+            delete $ensg_to_enst_hash{$ensg}{$enst};
+        }
+    }
+}
+
+# delete any ENSG that doesn't map to any ENST
+foreach $ensg (@ensg_array)
+{
+    @temp_enst_array = keys %{$ensg_to_enst_hash{$ensg}};
+    
+    if (@temp_enst_array == 0)
+    {
+        delete $ensg_to_enst_hash{$ensg};
+    }
+}
+@ensg_array = sort keys %ensg_to_enst_hash;
+
+
+# be paranoid, scan for multiple versioned ENSG of the same gene
+%ensg_test_hash = ();
+foreach $ensg (@ensg_array)
+{
+    $ensg_strip =  $ensg;
+    $ensg_strip =~ s/\.\d+//;
+
+    $ensg_test_hash{$ensg_strip}{$ensg} = 1;    
+}
+foreach $ensg_strip (sort keys %ensg_test_hash)
+{
+    @temp_ensg_array = sort keys %{$ensg_test_hash{$ensg_strip}};
+    
+    if (@temp_ensg_array > 1)
+    {
+        $ensg_string = join '|', @temp_ensg_array;
+    
+        printf STDERR "WARNING -- duplicate ENSG:\t%s\t%s\n",
+            $ensg, $ensg_string;
+    }
+}
 
 
 # score transcripts, zero out exon and cds sums when missing
