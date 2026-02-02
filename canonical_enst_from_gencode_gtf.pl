@@ -1,6 +1,7 @@
 #!/usr/bin/perl -w
 
 
+# 2026-02-02:  bugfix _PAR_Y behavior on newer gencode versions
 # 2026-02-02:  bugfix .# ENSG/ENST version behavior on newer gencode vesions
 # 2026-01-30:  bugfix, forgot to initialize future-version replaced ENST
 # 2024-10-24:  add --print-all option, clean up code
@@ -347,7 +348,9 @@ sub read_in_gtf_file
         $transcript_type = '';
         
         # ugh, there can be multiple instance of the same key on each row
-        %key_hash = ();
+        %key_hash       = ();
+        %key_order_hash = ();
+        $order          = 0;
         foreach $sub_field (@sub_field_array)
         {
             $sub_field =~ s/^\s+//;
@@ -371,12 +374,19 @@ sub read_in_gtf_file
     #        }
             
             $key_hash{$key}{$value} = 1;
+            
+            $key_order_hash{$key} = $order++;
         }
+        
+        # order the keys in the order they were encountered,
+        # otherwise we can get incorrect/indeterministic behavior
+        @key_array = sort { $key_order_hash{$a} <=> $key_order_hash{$b} }
+                     keys %key_hash;
         
         # ENSG and ENST can occur multiple times on a line,
         # some with versions and some without versions
         # replace unversioned with versioned
-        foreach $key (keys %key_hash)
+        foreach $key (@key_array)
         {
             @value_array = sort keys %{$key_hash{$key}};
             $string = join '|', @value_array;
@@ -408,6 +418,11 @@ sub read_in_gtf_file
                 {
                     $ensg = $ensg_new;
                 }
+                ## replace with longer, for _PAR_Y
+                #elsif (length $ensg_new > length $ensg)
+                #{
+                #    $ensg = $ensg_new;
+                #}
             }
             if ($enst_new =~ /[A-Za-z0-9]/)
             {
@@ -422,6 +437,11 @@ sub read_in_gtf_file
                 {
                     $enst = $enst_new;
                 }
+                ## replace with longer, for _PAR_Y
+                #elsif (length $enst_new > length $enst)
+                #{
+                #    $enst = $enst_new;
+                #}
             }
             
             if ($key eq 'tag')
