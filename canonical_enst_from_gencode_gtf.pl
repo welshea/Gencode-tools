@@ -481,7 +481,8 @@ sub read_in_gtf_file
                     # must have exact version match to use it
                     if (!defined($enst_strip_hash{$enst_strip}{$enst}))
                     {
-                        print STDERR "Skipping ambiguous newer $enst\n";
+                        printf STDERR "Skipping ambiguous newer %s  %s\n",
+                            $ensg, $enst;
 
                         next;
                     }
