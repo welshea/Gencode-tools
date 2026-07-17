@@ -132,3 +132,81 @@ of the UniProt transcript mappings may also add some uncertainty to swissprot
 tags assigned to transcripts, so I think it best to just not take SwissProt
 into account at all for this application.  However, I am still including it in
 the weights lookup table for potential use in other applications.
+
+
+
+## filter_gtf_gencode_subset.pl
+
+### Quick Start
+
+<pre>
+Usage: filter_gtf_gencode_subset.pl [options] unfiltered.gtf > filtered.gtf
+  Options:
+    --filter-minimal     only remove out-of-frame cds_start_NF transcripts
+    --filter-more        only keep the "best" transcripts (default)
+
+  Default (--filter-more) filtering removes:
+    out-of-frame cds_start_NF transcripts
+    non-transcribed pseudogenes
+    TEC (to be experimentally confirmed) genes/transcripts
+    transcripts not tagged with any of the following:
+      appris, basic, CCDS, Ensembl_canonical, MANE
+
+  Reasoning:
+    Out-of-frame cds_start_NF trigger ANNOVAR translation bugs.
+    Non-transcribed pseudogenes shouldn't be generating any transcripts.
+    TEC are generally hypothetical, and may not have much evidence.
+    Keep remaining transcripts tagged with any indicator of "best-ness".
+
+    The idea is that removing less-likely to be expressed transcript models
+    from consideration could, potentially, result in more accurate quantitation
+    of the remaining, most-likely to be expressed, transcripts.  It should
+    also help with FDR calculations, since N shouldn't be as inflated with
+    non-existent genes/transcripts.
+</pre>
+
+
+
+## maf2spreadsheet.pl
+
+### Quick Start
+
+<pre>
+Usage: maf2spreadsheet.pl [options] maf_file.maf [samples_to_keep.txt] > spreadsheet.txt
+   Options:
+      --cdna            do not translate cdna mutations
+      --protein         translate cdna mutations   (default)
+
+      --silent          include silent/synonymous mutations
+      --silent-only     output *only* silent/synonymous mutations
+      --no-silent       skip silent mutations      (default)
+      --no-silent-only  disable --silent-only      (default)
+
+      --freq            append allele (count, frequency)
+      --no-freq         no allelle count/frequency (default)
+
+      --output-table    output filtered maf file as table, rather than 2D grid
+
+   cDNA _abbreviations:
+      fs_del            frameshift deletion
+      fs_ins            frameshift insertion
+      fs_sub            frameshift substitution
+      nfs_del           non-frameshift deletion
+      nfs_ins           non-frameshift insertion
+      nfs_sub           non-frameshift substitution
+      ns                non-synonymous SNV
+      splice            splice site
+      stopgain          stop codon gain
+      stoploss          stop codon loss
+      syn               synonymous SNV
+</pre>
+
+
+
+## parse_gtf.pl
+
+### Quick Start
+
+<pre>
+Usage: program.pl gtf_file.gtf > tab_delimited_spreadsheet.txt
+</pre>
